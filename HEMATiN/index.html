@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HEMATiN" />
+  <title>HEMATiN — Tabungan Simpel</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">H</div>
+        <div>
+          <h1>HEMATiN</h1>
+          <p class="subtitle">Catatan Tabungan Pribadi</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-install hidden" type="button" title="Install ke HP">
+          + Install
+        </button>
+        <button id="helpInstallBtn" class="btn-icon" type="button" aria-label="Cara pasang di HP" title="Cara pasang di HP">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- Saldo Card -->
+    <section class="balance-card" aria-label="Ringkasan Saldo">
+      <div class="balance-top">
+        <span class="balance-label">Sisa Tabungan</span>
+        <span id="usagePercentBadge" class="usage-badge">0% terpakai</span>
+      </div>
+      <div id="remainingBalance" class="balance-amount">Rp 0</div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="usageProgressBar" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="balance-stats">
+        <div class="stat-item income">
+          <span class="stat-label">Total Masuk</span>
+          <strong id="totalIncome">Rp 0</strong>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item expense">
+          <span class="stat-label">Total Keluar</span>
+          <strong id="totalExpense">Rp 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input Form Card -->
+    <section class="card input-card">
+      <div class="mode-tabs" role="tablist">
+        <button id="tabExpense" class="mode-tab active" type="button" role="tab" aria-selected="true">
+          Catat Pengeluaran
+        </button>
+        <button id="tabIncome" class="mode-tab" type="button" role="tab" aria-selected="false">
+          Tambah Tabungan
+        </button>
+      </div>
+
+      <form id="transactionForm" class="tx-form">
+        <div class="form-group">
+          <label for="amountInput">Jumlah Uang (Rp)</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">Rp</span>
+            <input
+              id="amountInput"
+              type="text"
+              inputmode="numeric"
+              placeholder="Contoh: 25.000"
+              autocomplete="off"
+              required
+            />
+          </div>
+        </div>
+
+        <div id="categoryFieldWrap" class="form-group">
+          <div class="label-row">
+            <label>Kategori Pengeluaran</label>
+            <button id="manageCatBtn" class="btn-link" type="button">+ Kelola Kategori</button>
+          </div>
+          <div id="categoryChips" class="category-chips" role="radiogroup" aria-label="Pilih kategori"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteInput">Catatan (opsional)</label>
+          <input
+            id="noteInput"
+            type="text"
+            maxlength="60"
+            placeholder="Misal: Makan siang, beli headset..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="submitBtn" class="btn-primary" type="submit">
+          Simpan Pengeluaran
+        </button>
+      </form>
+    </section>
+
+    <!-- Ringkasan & Grafik -->
+    <section class="card summary-card">
+      <div class="card-header">
+        <h2>Ringkasan Pengeluaran</h2>
+        <span id="expenseCountLabel" class="muted-text">0 transaksi</span>
+      </div>
+
+      <div id="chartEmptyState" class="empty-state">
+        Belum ada pengeluaran tercatat.
+      </div>
+
+      <div id="chartContainer" class="chart-layout hidden">
+        <div class="donut-wrap">
+          <svg id="donutChart" viewBox="0 0 160 160" class="donut-svg" aria-label="Grafik pengeluaran per kategori"></svg>
+          <div class="donut-center">
+            <span class="donut-center-label">Keluar</span>
+            <strong id="donutCenterTotal">Rp 0</strong>
+          </div>
+        </div>
+        <div id="categoryBreakdown" class="breakdown-list"></div>
+      </div>
+    </section>
+
+    <!-- Riwayat Transaksi -->
+    <section class="card history-card">
+      <div class="card-header">
+        <h2>Riwayat</h2>
+        <div class="filter-pills">
+          <button class="filter-pill active" data-filter="all" type="button">Semua</button>
+          <button class="filter-pill" data-filter="expense" type="button">Keluar</button>
+          <button class="filter-pill" data-filter="income" type="button">Masuk</button>
+        </div>
+      </div>
+
+      <ul id="transactionList" class="tx-list"></ul>
+      <div id="historyEmptyState" class="empty-state">
+        Belum ada catatan transaksi.
+      </div>
+
+      <div class="history-footer">
+        <button id="resetAllBtn" class="btn-danger-ghost" type="button">
+          Hapus Semua Data
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Kelola Kategori -->
+  <div id="categoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="catModalTitle">Kelola Kategori</h3>
+        <button id="closeCatModal" class="btn-icon" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="addCategoryForm" class="add-cat-form">
+        <input id="catEmojiInput" type="text" maxlength="4" value="🛍️" class="emoji-input" aria-label="Ikon emoji" />
+        <input id="catNameInput" type="text" maxlength="20" placeholder="Nama kategori baru..." required />
+        <input id="catColorInput" type="color" value="#8b5cf6" class="color-input" aria-label="Warna kategori" />
+        <button type="submit" class="btn-small-primary">Tambah</button>
+      </form>
+
+      <ul id="manageCatList" class="manage-cat-list"></ul>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Install HP -->
+  <div id="installHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="helpModalTitle">Cara Pasang di HP (Tanpa Play Store)</h3>
+        <button id="closeHelpModal" class="btn-icon" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="help-content">
+        <p>HEMATiN dibuat sebagai <strong>PWA (Progressive Web App)</strong> yang bisa langsung dipasang di layar utama HP Anda secara pribadi:</p>
+        <div class="help-box">
+          <strong>Android (Chrome):</strong>
+          <ol>
+            <li>Buka aplikasi ini lewat Google Chrome di HP.</li>
+            <li>Ketuk ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas.</li>
+            <li>Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install aplikasi</strong>.</li>
+          </ol>
+        </div>
+        <div class="help-box">
+          <strong>iPhone (Safari):</strong>
+          <ol>
+            <li>Buka aplikasi ini lewat Safari.</li>
+            <li>Ketuk tombol <strong>Bagikan (Share)</strong> di bawah.</li>
+            <li>Pilih <strong>Add to Home Screen</strong>.</li>
+          </ol>
+        </div>
+        <p class="muted-text">Semua data tersimpan lokal di HP Anda sendiri (tidak dikirim ke server mana pun).</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
